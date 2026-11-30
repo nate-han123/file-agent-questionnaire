@@ -698,9 +698,10 @@
     } catch (e) {}
   }
 
-  document.getElementById('main-form').addEventListener('submit', function(e) {
+  document.getElementById('main-form').addEventListener('submit', async function(e) {
     e.preventDefault();
-    const fd = new FormData(this);
+    const form = this;
+    const fd = new FormData(form);
     const labels = {
       file_types: 'File types',
       file_state: 'Current state',
@@ -731,10 +732,27 @@
       lines.push('  ' + vals.join(', '));
       lines.push('');
     }
-
-    // Textarea values may not be in FormData if empty; skip those
     const summary = lines.join('\n').trim();
 
+    // Send to Formspree
+    const submitBtn = form.querySelector('button[type="submit"]');
+    submitBtn.textContent = 'Sending…';
+    submitBtn.disabled = true;
+
+    try {
+      const res = await fetch('https://formspree.io/f/mzerlayb', {
+        method: 'POST',
+        body: fd,
+        headers: { 'Accept': 'application/json' },
+      });
+      if (!res.ok) throw new Error('Network error');
+    } catch (err) {
+      submitBtn.textContent = 'Send failed — try again';
+      submitBtn.disabled = false;
+      return;
+    }
+
+    submitBtn.textContent = 'Sent!';
     document.getElementById('summary-box').textContent = summary;
     document.getElementById('summary-box').style.display = 'block';
     document.getElementById('success-state').style.display = 'block';
