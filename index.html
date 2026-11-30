@@ -1,0 +1,762 @@
+<title>File Agent Setup</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&display=swap">
+
+<style>
+  /* Layout: single-column form with card sections, clean and direct */
+  :root {
+    --bg: #f8f7f5;
+    --surface: #ffffff;
+    --border: #e2e0db;
+    --fg: #1a1916;
+    --muted: #6b6760;
+    --accent: #2c6e49;
+    --accent-light: #d8ede0;
+    --accent-fg: #fff;
+    --tag-bg: #eef4f1;
+    --shadow: 0 1px 4px rgba(0,0,0,0.07), 0 4px 16px rgba(0,0,0,0.04);
+    --radius: 10px;
+    --font-head: 'Space Grotesk', system-ui, sans-serif;
+    --font-body: 'Inter', system-ui, sans-serif;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #111210;
+      --surface: #1c1e1b;
+      --border: #2f312e;
+      --fg: #e8e6e2;
+      --muted: #9a9790;
+      --accent: #4caf76;
+      --accent-light: #1a2e22;
+      --accent-fg: #0d1f14;
+      --tag-bg: #1e2b22;
+      --shadow: 0 1px 4px rgba(0,0,0,0.3), 0 4px 16px rgba(0,0,0,0.2);
+      color-scheme: dark;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #111210;
+    --surface: #1c1e1b;
+    --border: #2f312e;
+    --fg: #e8e6e2;
+    --muted: #9a9790;
+    --accent: #4caf76;
+    --accent-light: #1a2e22;
+    --accent-fg: #0d1f14;
+    --tag-bg: #1e2b22;
+    --shadow: 0 1px 4px rgba(0,0,0,0.3), 0 4px 16px rgba(0,0,0,0.2);
+    color-scheme: dark;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.6;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 0 2.5rem;
+  }
+
+  .page-header {
+    background: var(--accent);
+    color: var(--accent-fg);
+    margin-left: calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+    margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
+    padding: 2.5rem max(24px, env(safe-area-inset-left, 0px)) 2.5rem max(24px, env(safe-area-inset-right, 0px));
+    margin-bottom: 2rem;
+  }
+
+  .page-header h1 {
+    font-family: var(--font-head);
+    font-size: clamp(1.6rem, 5vw, 2.2rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  .page-header p {
+    margin-top: 0.6rem;
+    font-size: 0.95rem;
+    opacity: 0.85;
+    max-width: 55ch;
+  }
+
+  .eyebrow {
+    font-family: var(--font-head);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    opacity: 0.75;
+    margin-bottom: 0.5rem;
+  }
+
+  .form-wrapper {
+    max-width: 680px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 1.5rem;
+  }
+
+  .card-label {
+    font-family: var(--font-head);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.4rem;
+  }
+
+  .card h2 {
+    font-family: var(--font-head);
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--fg);
+    margin-bottom: 0.3rem;
+    text-wrap: balance;
+  }
+
+  .card .hint {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+
+  .question { margin-bottom: 1.2rem; }
+  .question:last-child { margin-bottom: 0; }
+
+  label.q-label {
+    display: block;
+    font-weight: 500;
+    font-size: 0.9rem;
+    margin-bottom: 0.4rem;
+    color: var(--fg);
+  }
+
+  label.q-label .optional {
+    font-weight: 400;
+    color: var(--muted);
+    font-size: 0.8rem;
+    margin-left: 0.3rem;
+  }
+
+  input[type="text"],
+  input[type="email"],
+  textarea,
+  select {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    color: var(--fg);
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    padding: 0.6rem 0.75rem;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    outline: none;
+  }
+
+  input[type="text"]:focus,
+  input[type="email"]:focus,
+  textarea:focus,
+  select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-light);
+  }
+
+  textarea { resize: vertical; min-height: 90px; }
+
+  .chip-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .chip-group input[type="checkbox"],
+  .chip-group input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .chip-group label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.35rem 0.75rem;
+    border: 1.5px solid var(--border);
+    border-radius: 100px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--muted);
+    background: var(--bg);
+    transition: border-color 0.12s, background 0.12s, color 0.12s;
+    user-select: none;
+  }
+
+  .chip-group input:checked + label {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    color: var(--accent);
+  }
+
+  .chip-group label:hover {
+    border-color: var(--accent);
+    color: var(--fg);
+  }
+
+  .chip-group input:focus-visible + label {
+    box-shadow: 0 0 0 3px var(--accent-light);
+  }
+
+  .scale-row {
+    display: flex;
+    gap: 0.4rem;
+    align-items: center;
+  }
+
+  .scale-row span {
+    font-size: 0.78rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .scale-row .scale-items {
+    display: flex;
+    gap: 0.35rem;
+    flex: 1;
+    justify-content: space-between;
+  }
+
+  .scale-items input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .scale-items label {
+    flex: 1;
+    text-align: center;
+    padding: 0.4rem 0.2rem;
+    border: 1.5px solid var(--border);
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--muted);
+    background: var(--bg);
+    transition: border-color 0.12s, background 0.12s, color 0.12s;
+    min-width: 36px;
+  }
+
+  .scale-items input:checked + label {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    color: var(--accent);
+  }
+
+  .scale-items label:hover {
+    border-color: var(--accent);
+    color: var(--fg);
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 1rem 0;
+  }
+
+  .submit-row {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  button[type="submit"] {
+    background: var(--accent);
+    color: var(--accent-fg);
+    border: none;
+    border-radius: 8px;
+    padding: 0.65rem 1.5rem;
+    font-family: var(--font-head);
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+
+  button[type="submit"]:hover { opacity: 0.88; }
+  button[type="submit"]:active { transform: scale(0.97); }
+  button[type="submit"]:focus-visible { box-shadow: 0 0 0 3px var(--accent-light); outline: none; }
+
+  #success-state {
+    background: var(--accent-light);
+    border: 1.5px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 2rem 1.5rem;
+    text-align: center;
+    display: none;
+  }
+
+  #success-state h2 {
+    font-family: var(--font-head);
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+  }
+
+  #success-state p {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .summary-box {
+    display: none;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    margin-top: 1rem;
+    font-size: 0.82rem;
+    font-family: monospace;
+    color: var(--muted);
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 320px;
+    overflow-y: auto;
+  }
+
+  .copy-btn {
+    background: none;
+    border: 1.5px solid var(--border);
+    border-radius: 7px;
+    padding: 0.4rem 0.9rem;
+    font-family: var(--font-head);
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    transition: border-color 0.12s, color 0.12s;
+    margin-top: 0.75rem;
+  }
+
+  .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .copy-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-light); }
+
+  @media (max-width: 480px) {
+    .card { padding: 1.1rem; }
+    .scale-row { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+    .scale-row .scale-items { width: 100%; }
+  }
+</style>
+
+<div class="page-header">
+  <div class="eyebrow">Agent Setup</div>
+  <h1>File Organizer — Discovery Form</h1>
+  <p>Help us understand your setup so we can build a file agent that actually works for you.</p>
+</div>
+
+<div class="form-wrapper">
+  <form id="main-form" novalidate>
+
+    <!-- Section 1: Files -->
+    <div class="card">
+      <div class="card-label">01 — Your Files</div>
+      <h2>What's on the drive?</h2>
+      <p class="hint">Give us a rough picture of what you're working with.</p>
+
+      <div class="question">
+        <label class="q-label" for="file-types">What kinds of files do you have the most of?</label>
+        <div class="chip-group" id="file-types">
+          <input type="checkbox" id="ft-photos" name="file_types" value="Photos">
+          <label for="ft-photos">📷 Photos</label>
+          <input type="checkbox" id="ft-videos" name="file_types" value="Videos">
+          <label for="ft-videos">🎥 Videos</label>
+          <input type="checkbox" id="ft-docs" name="file_types" value="Documents">
+          <label for="ft-docs">📄 Documents</label>
+          <input type="checkbox" id="ft-music" name="file_types" value="Music">
+          <label for="ft-music">🎵 Music</label>
+          <input type="checkbox" id="ft-code" name="file_types" value="Code / Projects">
+          <label for="ft-code">💻 Code / Projects</label>
+          <input type="checkbox" id="ft-other" name="file_types" value="Other">
+          <label for="ft-other">Other</label>
+        </div>
+      </div>
+
+      <div class="question">
+        <label class="q-label" for="file-state">How would you describe the current state of your files?</label>
+        <textarea id="file-state" name="file_state" placeholder="e.g. Everything dumped in one folder, duplicates everywhere, old phone backups mixed with work stuff…"></textarea>
+      </div>
+
+      <div class="question">
+        <label class="q-label" for="file-count">Rough total number of files <span class="optional">(estimate is fine)</span></label>
+        <div class="chip-group" id="file-count">
+          <input type="radio" id="fc-small" name="file_count" value="Under 10k">
+          <label for="fc-small">Under 10k</label>
+          <input type="radio" id="fc-med" name="file_count" value="10k–50k">
+          <label for="fc-med">10k – 50k</label>
+          <input type="radio" id="fc-large" name="file_count" value="50k–200k">
+          <label for="fc-large">50k – 200k</label>
+          <input type="radio" id="fc-xl" name="file_count" value="200k+">
+          <label for="fc-xl">200k+</label>
+          <input type="radio" id="fc-no-idea" name="file_count" value="No idea">
+          <label for="fc-no-idea">No idea lol</label>
+        </div>
+      </div>
+
+      <div class="question">
+        <label class="q-label" for="duplicates">Do you have a lot of duplicates?</label>
+        <div class="chip-group" id="duplicates">
+          <input type="radio" id="dup-yes" name="duplicates" value="Yes, definitely">
+          <label for="dup-yes">Yes, definitely</label>
+          <input type="radio" id="dup-maybe" name="duplicates" value="Probably some">
+          <label for="dup-maybe">Probably some</label>
+          <input type="radio" id="dup-no" name="duplicates" value="Not really">
+          <label for="dup-no">Not really</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 2: Organization Goals -->
+    <div class="card">
+      <div class="card-label">02 — What You Want</div>
+      <h2>How do you want things organized?</h2>
+      <p class="hint">There's no wrong answer — we'll build around your mental model.</p>
+
+      <div class="question">
+        <label class="q-label" for="org-approach">Which organization style fits you best?</label>
+        <div class="chip-group" id="org-approach">
+          <input type="radio" id="org-date" name="org_approach" value="By date (year/month)">
+          <label for="org-date">By date</label>
+          <input type="radio" id="org-topic" name="org_approach" value="By topic / project">
+          <label for="org-topic">By topic / project</label>
+          <input type="radio" id="org-type" name="org_approach" value="By file type">
+          <label for="org-type">By file type</label>
+          <input type="radio" id="org-mixed" name="org_approach" value="Mix of the above">
+          <label for="org-mixed">Mix of above</label>
+          <input type="radio" id="org-unsure" name="org_approach" value="Not sure, let agent decide">
+          <label for="org-unsure">Let the agent decide</label>
+        </div>
+      </div>
+
+      <div class="question">
+        <label class="q-label" for="org-detail">Describe your ideal folder structure <span class="optional">(optional)</span></label>
+        <textarea id="org-detail" name="org_detail" placeholder="e.g. Photos sorted by year → month, work docs separated from personal, videos in their own section…"></textarea>
+      </div>
+
+      <div class="question">
+        <label class="q-label">What do you want the agent to handle?</label>
+        <div class="chip-group">
+          <input type="checkbox" id="task-sort" name="tasks" value="Sorting into folders">
+          <label for="task-sort">Sorting into folders</label>
+          <input type="checkbox" id="task-rename" name="tasks" value="Renaming files">
+          <label for="task-rename">Renaming files</label>
+          <input type="checkbox" id="task-dupes" name="tasks" value="Finding duplicates">
+          <label for="task-dupes">Finding duplicates</label>
+          <input type="checkbox" id="task-tags" name="tasks" value="Tagging / labeling">
+          <label for="task-tags">Tagging / labeling</label>
+          <input type="checkbox" id="task-search" name="tasks" value="Smart search">
+          <label for="task-search">Smart search</label>
+          <input type="checkbox" id="task-face" name="tasks" value="Face recognition in photos">
+          <label for="task-face">Face recognition</label>
+          <input type="checkbox" id="task-delete" name="tasks" value="Deleting junk files">
+          <label for="task-delete">Deleting junk</label>
+          <input type="checkbox" id="task-backup" name="tasks" value="Backup management">
+          <label for="task-backup">Backup management</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 3: Technical Setup -->
+    <div class="card">
+      <div class="card-label">03 — Your Setup</div>
+      <h2>Hardware & access</h2>
+      <p class="hint">This helps us figure out how the agent will connect to everything.</p>
+
+      <div class="question">
+        <label class="q-label" for="computer">What computer are you on?</label>
+        <div class="chip-group" id="computer">
+          <input type="radio" id="os-mac" name="computer" value="Mac">
+          <label for="os-mac">Mac</label>
+          <input type="radio" id="os-win" name="computer" value="Windows">
+          <label for="os-win">Windows</label>
+          <input type="radio" id="os-linux" name="computer" value="Linux">
+          <label for="os-linux">Linux</label>
+        </div>
+      </div>
+
+      <div class="question">
+        <label class="q-label" for="drive-connect">How is the 4TB drive connected?</label>
+        <div class="chip-group" id="drive-connect">
+          <input type="radio" id="dc-usb" name="drive_connect" value="USB / always plugged in">
+          <label for="dc-usb">USB / always plugged in</label>
+          <input type="radio" id="dc-network" name="drive_connect" value="NAS / network drive">
+          <label for="dc-network">NAS / network</label>
+          <input type="radio" id="dc-raspi" name="drive_connect" value="Raspberry Pi / server">
+          <label for="dc-raspi">Pi / home server</label>
+          <input type="radio" id="dc-other-drive" name="drive_connect" value="Other">
+          <label for="dc-other-drive">Other</label>
+        </div>
+      </div>
+
+      <div class="question">
+        <label class="q-label" for="cloud-access">Do you want to access files remotely (from phone or another computer)?</label>
+        <div class="chip-group" id="cloud-access">
+          <input type="radio" id="ca-yes" name="cloud_access" value="Yes, that's important">
+          <label for="ca-yes">Yes, that's important</label>
+          <input type="radio" id="ca-nice" name="cloud_access" value="Nice to have">
+          <label for="ca-nice">Nice to have</label>
+          <input type="radio" id="ca-no" name="cloud_access" value="No, local is fine">
+          <label for="ca-no">Local is fine</label>
+        </div>
+      </div>
+
+      <div class="question">
+        <label class="q-label" for="ollama-models">Which Ollama models do you have installed? <span class="optional">(optional — run `ollama list` to check)</span></label>
+        <input type="text" id="ollama-models" name="ollama_models" placeholder="e.g. llama3.2, mistral, llava…">
+      </div>
+
+      <div class="question">
+        <label class="q-label" for="coding-comfort">How comfortable are you with running code / terminal commands?</label>
+        <div class="scale-row">
+          <span>None</span>
+          <div class="scale-items">
+            <input type="radio" id="cc-1" name="coding_comfort" value="1"><label for="cc-1">1</label>
+            <input type="radio" id="cc-2" name="coding_comfort" value="2"><label for="cc-2">2</label>
+            <input type="radio" id="cc-3" name="coding_comfort" value="3"><label for="cc-3">3</label>
+            <input type="radio" id="cc-4" name="coding_comfort" value="4"><label for="cc-4">4</label>
+            <input type="radio" id="cc-5" name="coding_comfort" value="5"><label for="cc-5">5</label>
+          </div>
+          <span>Very comfy</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 4: Behavior & Safety -->
+    <div class="card">
+      <div class="card-label">04 — Behavior & Safety</div>
+      <h2>How should the agent behave?</h2>
+      <p class="hint">We need to know how careful to be — this is your data.</p>
+
+      <div class="question">
+        <label class="q-label" for="auto-level">Should the agent act automatically, or confirm before doing things?</label>
+        <div class="chip-group" id="auto-level">
+          <input type="radio" id="al-ask" name="auto_level" value="Always ask me first">
+          <label for="al-ask">Always ask first</label>
+          <input type="radio" id="al-preview" name="auto_level" value="Show a preview, then act">
+          <label for="al-preview">Show preview, then act</label>
+          <input type="radio" id="al-auto" name="auto_level" value="Just do it automatically">
+          <label for="al-auto">Just do it</label>
+        </div>
+      </div>
+
+      <div class="question">
+        <label class="q-label" for="delete-pref">What should happen to files the agent thinks are junk or duplicates?</label>
+        <div class="chip-group" id="delete-pref">
+          <input type="radio" id="dp-trash" name="delete_pref" value="Move to trash / recycle bin">
+          <label for="dp-trash">Move to trash</label>
+          <input type="radio" id="dp-quarantine" name="delete_pref" value="Move to a 'review' folder">
+          <label for="dp-quarantine">Move to review folder</label>
+          <input type="radio" id="dp-delete" name="delete_pref" value="Delete permanently">
+          <label for="dp-delete">Delete permanently</label>
+          <input type="radio" id="dp-never" name="delete_pref" value="Never delete, only sort">
+          <label for="dp-never">Never delete</label>
+        </div>
+      </div>
+
+      <div class="question">
+        <label class="q-label" for="run-schedule">How often should the agent run?</label>
+        <div class="chip-group" id="run-schedule">
+          <input type="radio" id="rs-manual" name="run_schedule" value="Manually, when I trigger it">
+          <label for="rs-manual">Manual trigger</label>
+          <input type="radio" id="rs-daily" name="run_schedule" value="Daily">
+          <label for="rs-daily">Daily</label>
+          <input type="radio" id="rs-weekly" name="run_schedule" value="Weekly">
+          <label for="rs-weekly">Weekly</label>
+          <input type="radio" id="rs-new-files" name="run_schedule" value="Whenever new files land">
+          <label for="rs-new-files">On new files</label>
+        </div>
+      </div>
+
+      <div class="question">
+        <label class="q-label" for="notify">How should the agent report back to you?</label>
+        <div class="chip-group">
+          <input type="checkbox" id="n-terminal" name="notify" value="Terminal / command line output">
+          <label for="n-terminal">Terminal output</label>
+          <input type="checkbox" id="n-log" name="notify" value="Log file">
+          <label for="n-log">Log file</label>
+          <input type="checkbox" id="n-web" name="notify" value="Simple web dashboard">
+          <label for="n-web">Web dashboard</label>
+          <input type="checkbox" id="n-notif" name="notify" value="Desktop notification">
+          <label for="n-notif">Desktop notification</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 5: Extra -->
+    <div class="card">
+      <div class="card-label">05 — Anything Else</div>
+      <h2>Last few things</h2>
+
+      <div class="question">
+        <label class="q-label" for="special-files">Any files or folders that should never be touched?</label>
+        <textarea id="special-files" name="special_files" placeholder="e.g. /Projects/work-stuff, anything in root folders, raw originals of photos…"></textarea>
+      </div>
+
+      <div class="question">
+        <label class="q-label" for="biggest-pain">What's the biggest pain point right now — what frustrates you most about your files?</label>
+        <textarea id="biggest-pain" name="biggest_pain" placeholder="e.g. Can never find anything, ran out of space, years of phone camera dumps with no dates…"></textarea>
+      </div>
+
+      <div class="question">
+        <label class="q-label" for="extra-notes">Anything else we should know? <span class="optional">(optional)</span></label>
+        <textarea id="extra-notes" name="extra_notes" placeholder="Throw anything in here — weird setups, edge cases, things you're worried about…"></textarea>
+      </div>
+    </div>
+
+    <!-- Submit -->
+    <div class="card" style="padding: 1.25rem 1.5rem;">
+      <div class="submit-row">
+        <span style="font-size:0.82rem; color: var(--muted);">Answers are saved locally in your browser.</span>
+        <button type="submit">Generate Summary →</button>
+      </div>
+    </div>
+
+  </form>
+
+  <!-- Success / Summary -->
+  <div id="success-state">
+    <h2>All done!</h2>
+    <p>Here's a summary you can copy and send over:</p>
+    <div class="summary-box" id="summary-box"></div>
+    <button class="copy-btn" id="copy-btn" onclick="copySummary()">Copy to clipboard</button>
+  </div>
+</div>
+
+<script>
+  // Restore saved form state
+  (function restoreForm() {
+    try {
+      const saved = localStorage.getItem('file-agent-form');
+      if (!saved) return;
+      const data = JSON.parse(saved);
+      const form = document.getElementById('main-form');
+      for (const [name, val] of Object.entries(data)) {
+        const els = form.querySelectorAll(`[name="${name}"]`);
+        if (!els.length) continue;
+        if (els[0].type === 'checkbox' || els[0].type === 'radio') {
+          const vals = Array.isArray(val) ? val : [val];
+          els.forEach(el => { el.checked = vals.includes(el.value); });
+        } else {
+          els[0].value = val;
+        }
+      }
+    } catch (e) {}
+  })();
+
+  // Auto-save on change
+  document.getElementById('main-form').addEventListener('change', saveForm);
+  document.getElementById('main-form').addEventListener('input', saveForm);
+
+  function saveForm() {
+    try {
+      const form = document.getElementById('main-form');
+      const fd = new FormData(form);
+      const out = {};
+      for (const [k] of fd.entries()) {
+        const vals = fd.getAll(k);
+        out[k] = vals.length === 1 ? vals[0] : vals;
+      }
+      // Also save textarea values not in FormData
+      form.querySelectorAll('textarea, input[type="text"], input[type="email"]').forEach(el => {
+        if (el.name) out[el.name] = el.value;
+      });
+      localStorage.setItem('file-agent-form', JSON.stringify(out));
+    } catch (e) {}
+  }
+
+  document.getElementById('main-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const fd = new FormData(this);
+    const labels = {
+      file_types: 'File types',
+      file_state: 'Current state',
+      file_count: 'Estimated file count',
+      duplicates: 'Duplicates',
+      org_approach: 'Organization style',
+      org_detail: 'Ideal folder structure',
+      tasks: 'Tasks for the agent',
+      computer: 'Operating system',
+      drive_connect: 'Drive connection',
+      cloud_access: 'Remote access',
+      ollama_models: 'Ollama models',
+      coding_comfort: 'Terminal comfort (1–5)',
+      auto_level: 'Automation level',
+      delete_pref: 'Junk / duplicate handling',
+      run_schedule: 'Run schedule',
+      notify: 'Notification method',
+      special_files: 'Files / folders to never touch',
+      biggest_pain: 'Biggest pain point',
+      extra_notes: 'Extra notes',
+    };
+
+    let lines = ['FILE ORGANIZER AGENT — REQUIREMENTS SUMMARY', '='.repeat(44), ''];
+    for (const [key, label] of Object.entries(labels)) {
+      const vals = fd.getAll(key).filter(v => v.trim());
+      if (!vals.length) continue;
+      lines.push(label + ':');
+      lines.push('  ' + vals.join(', '));
+      lines.push('');
+    }
+
+    // Textarea values may not be in FormData if empty; skip those
+    const summary = lines.join('\n').trim();
+
+    document.getElementById('summary-box').textContent = summary;
+    document.getElementById('summary-box').style.display = 'block';
+    document.getElementById('success-state').style.display = 'block';
+    document.getElementById('success-state').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
+  function copySummary() {
+    const text = document.getElementById('summary-box').textContent;
+    const btn = document.getElementById('copy-btn');
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = 'Copied!';
+      setTimeout(() => { btn.textContent = 'Copy to clipboard'; }, 2000);
+    }).catch(() => {
+      // Fallback: select text
+      const box = document.getElementById('summary-box');
+      const range = document.createRange();
+      range.selectNodeContents(box);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      btn.textContent = 'Selected — Ctrl+C to copy';
+      setTimeout(() => { btn.textContent = 'Copy to clipboard'; }, 2500);
+    });
+  }
+</script>
